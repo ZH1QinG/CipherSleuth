@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherSleuth — CTF 编码工具</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- ═══════════════ 顶栏 ═══════════════ -->
+    <header class="top-bar">
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span class="logo-text">CipherSleuth</span>
+            <span class="logo-sub">CTF 编码工具</span>
+        </div>
+        <div class="top-actions">
+            <button class="btn btn-header" id="btn-auto-decode" title="智能多层解码">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                一键解码
+            </button>
+            <button class="btn btn-header" id="btn-clear-all" title="清空所有内容">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6h12"/>
+                </svg>
+                清空
+            </button>
+            <button class="btn btn-header btn-theme" id="btn-theme" title="切换深色/浅色模式">
+                <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+                <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══════════════ 主布局 ═══════════════ -->
+    <main class="main-layout">
+
+        <!-- 左侧：操作面板 -->
+        <aside class="panel panel-operations" id="panel-operations">
+            <div class="panel-header">
+                <h2>操作</h2>
+            </div>
+            <div class="search-box">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="search-ops" placeholder="搜索编码方式..." autocomplete="off">
+            </div>
+            <div class="ops-list" id="ops-list"></div>
+        </aside>
+
+        <!-- 中间：配方链 -->
+        <section class="panel panel-recipe" id="panel-recipe">
+            <div class="panel-header">
+                <h2>配方</h2>
+                <span class="recipe-hint">拖拽排序 / 点击删除</span>
+            </div>
+            <div class="recipe-area" id="recipe-area">
+                <div class="recipe-placeholder" id="recipe-placeholder">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <p>拖拽左侧操作到此处</p>
+                    <p class="sub">可拖拽排序，自动解码</p>
+                </div>
+            </div>
+            <div class="deep-search-bar" id="deep-search-bar">
+                <input type="text" id="search-target" placeholder="预期明文片段，如 flag..." autocomplete="off">
+                <button class="btn btn-search" id="btn-deep-search">🔍</button>
+                <button class="btn-settings" id="btn-settings-toggle" title="搜索设置">⚙</button>
+            </div>
+            <div class="settings-panel" id="settings-panel">
+                <div class="param-row">
+                    <label>超时</label>
+                    <input type="number" id="set-timeout" value="30" min="1" max="300">
+                    <label>秒</label>
+                </div>
+                <div class="param-row">
+                    <label>深度</label>
+                    <input type="number" id="set-depth" value="5" min="1" max="8">
+                </div>
+                <div class="param-row">
+                    <label>线程</label>
+                    <input type="number" id="set-threads" value="4" min="1" max="16">
+                </div>
+            </div>
+            <div class="recipe-actions">
+                <div class="toggle-wrap" id="toggle-wrap" title="切换编码/解码模式">
+                    <span class="toggle-label">编码</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-direction" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label active">解码</span>
+                </div>
+                <button class="btn btn-execute" id="btn-execute" title="强制执行当前配方链">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                    执行
+                </button>
+            </div>
+        </section>
+
+        <!-- 右侧：输入 / 输出 -->
+        <section class="panel panel-io" id="panel-io">
+            <div class="io-block">
+                <div class="io-header">
+                    <h3>输入</h3>
+                    <div class="io-stats">
+                        <span id="input-length">0 字符</span>
+                        <button class="btn-icon" id="btn-input-paste" title="从剪贴板粘贴">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><polyline points="9 13 5 13 5 5 13 5 13 9"/></svg>
+                        </button>
+                        <button class="btn-icon" id="btn-input-copy" title="复制输入内容">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="12" height="16" rx="2"/><polyline points="16 2 16 6 20 6"/></svg>
+                        </button>
+                        <button class="btn-icon" id="btn-input-clear" title="清空输入">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="input-area" placeholder="在此粘贴要编码/解码的文本..." spellcheck="false"></textarea>
+            </div>
+
+            <div class="io-toolbar">
+                <button class="btn-icon btn-swap" id="btn-swap-io" title="交换输入和输出">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                        <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="io-block">
+                <div class="io-header">
+                    <h3>输出</h3>
+                    <div class="io-stats">
+                        <span class="run-dot" id="run-dot" title="自动解码运行中…"></span>
+                        <span id="output-length">0 字符</span>
+                        <button class="btn-icon" id="btn-output-copy" title="复制输出内容">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="12" height="16" rx="2"/><polyline points="16 2 16 6 20 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="output-area" placeholder="结果将显示在这里..." readonly spellcheck="false"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════ Toast ═══════════════ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
